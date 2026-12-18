@@ -18,20 +18,27 @@ define('APP_ROOT', dirname(__DIR__));
 define('UPLOAD_DIR', APP_ROOT . '/assets/uploads');
 
 $dbHost = getenv('STALL_DB_HOST') ?: '127.0.0.1';
+$dbPort = getenv('STALL_DB_PORT') ?: '3306';
 $dbName = getenv('STALL_DB_NAME') ?: 'christmas_stall';
 $dbUser = getenv('STALL_DB_USER') ?: 'root';
 $dbPass = getenv('STALL_DB_PASS') ?: '';
+$dbSslCa = getenv('STALL_DB_SSL_CA') ?: '';
 
 try {
+    $pdoOptions = [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES => false,
+    ];
+    if ($dbSslCa !== '') {
+        $pdoOptions[PDO::MYSQL_ATTR_SSL_CA] = $dbSslCa;
+    }
+
     $pdo = new PDO(
-        "mysql:host={$dbHost};dbname={$dbName};charset=utf8mb4",
+        "mysql:host={$dbHost};port={$dbPort};dbname={$dbName};charset=utf8mb4",
         $dbUser,
         $dbPass,
-        [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => false,
-        ]
+        $pdoOptions
     );
     $pdo->exec("SET time_zone = '+05:30'");
     $count = (int) $pdo->query('SELECT COUNT(*) FROM admin')->fetchColumn();

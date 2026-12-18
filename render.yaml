@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: christmas-stall
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    autoDeploy: true
+    healthCheckPath: /
+    envVars:
+      - key: STALL_DB_HOST
+        sync: false
+      - key: STALL_DB_PORT
+        sync: false
+      - key: STALL_DB_NAME
+        sync: false
+      - key: STALL_DB_USER
+        sync: false
+      - key: STALL_DB_PASS
+        sync: false
