@@ -15,7 +15,8 @@ CREATE TABLE IF NOT EXISTS products (
   unit VARCHAR(30) NOT NULL DEFAULT 'Piece',
   is_active TINYINT(1) NOT NULL DEFAULT 1,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_products_active (is_active)
+  INDEX idx_products_active (is_active),
+  UNIQUE KEY uq_products_name_unit (name, unit)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS settings (
@@ -108,17 +109,24 @@ CREATE TABLE IF NOT EXISTS wheel_spins (
 
 INSERT INTO products (name, price, unit, is_active) VALUES
   ('Bhajiya', 50.00, 'Plate', 1),
-  ('Masala Chass', 20.00, 'Glass', 1);
+  ('Masala Chass', 20.00, 'Glass', 1)
+ON DUPLICATE KEY UPDATE
+  price = VALUES(price),
+  unit = VALUES(unit),
+  is_active = VALUES(is_active);
 INSERT INTO settings (setting_key, setting_value) VALUES
-  ('stall_name', 'Christmas Food Stall'),
+  ('stall_name', 'Girnari Bhajiya'),
   ('upi_qr_image', '')
 ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value);
 
 INSERT INTO discount_wheel_settings (id, is_enabled, qualifying_unit, qualifying_quantity, minimum_order_amount)
 VALUES (1, 1, 'Plate', 2, 0)
 ON DUPLICATE KEY UPDATE id = VALUES(id);
-INSERT INTO discount_wheel_prizes (label, discount_percent, color, weight, display_order) VALUES
-  ('2% off', 2, '#1D7651', 40, 1),
-  ('5% off', 5, '#CB9E39', 25, 2),
-  ('10% off', 10, '#C45752', 10, 3),
-  ('Try again next time', 0, '#4C7291', 25, 4);
+INSERT INTO discount_wheel_prizes (label, discount_percent, color, weight, display_order)
+SELECT '2% off', 2, '#1D7651', 40, 1 WHERE NOT EXISTS (SELECT 1 FROM discount_wheel_prizes WHERE label = '2% off');
+INSERT INTO discount_wheel_prizes (label, discount_percent, color, weight, display_order)
+SELECT '5% off', 5, '#CB9E39', 25, 2 WHERE NOT EXISTS (SELECT 1 FROM discount_wheel_prizes WHERE label = '5% off');
+INSERT INTO discount_wheel_prizes (label, discount_percent, color, weight, display_order)
+SELECT '10% off', 10, '#C45752', 10, 3 WHERE NOT EXISTS (SELECT 1 FROM discount_wheel_prizes WHERE label = '10% off');
+INSERT INTO discount_wheel_prizes (label, discount_percent, color, weight, display_order)
+SELECT 'Try again next time', 0, '#4C7291', 25, 4 WHERE NOT EXISTS (SELECT 1 FROM discount_wheel_prizes WHERE label = 'Try again next time');

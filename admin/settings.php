@@ -66,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
-$stallName = setting($pdo, 'stall_name', 'Christmas Food Stall');
+$stallName = setting($pdo, 'stall_name', 'Girnari Bhajiya');
 $qrImage = setting($pdo, 'upi_qr_image');
 $pageTitle = 'UPI QR Settings'; require __DIR__ . '/includes/layout_header.php';
 ?>

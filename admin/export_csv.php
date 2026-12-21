@@ -10,7 +10,7 @@ function csvSafe(mixed $value): string
 }
 $rows = $pdo->query('SELECT o.order_number, o.customer_name, o.subtotal_amount, o.discount_percent, o.discount_amount, o.discount_label, o.total_amount, o.payment_method, o.payment_status, o.created_at, oi.product_name, oi.unit_price, oi.quantity, oi.subtotal, oi.is_free FROM orders o LEFT JOIN order_items oi ON oi.order_id = o.id ORDER BY o.created_at DESC, o.id DESC, oi.id');
 header('Content-Type: text/csv; charset=UTF-8');
-header('Content-Disposition: attachment; filename="christmas-stall-sales-' . date('Y-m-d') . '.csv"');
+header('Content-Disposition: attachment; filename="girnari-bhajiya-sales-' . date('Y-m-d') . '.csv"');
 header('Cache-Control: no-store, no-cache, must-revalidate');
 $output = fopen('php://output', 'wb');
 fwrite($output, "\xEF\xBB\xBF");

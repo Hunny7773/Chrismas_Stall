@@ -48,7 +48,7 @@ try {
     }
 } catch (PDOException $exception) {
     http_response_code(500);
-    error_log('Christmas Stall database error: ' . $exception->getMessage());
+    error_log('Girnari Bhajiya database error: ' . $exception->getMessage());
     exit('Database connection failed. Import database.sql into MySQL and verify the database credentials in config/db.php.');
 }
 

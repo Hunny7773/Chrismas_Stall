@@ -56,7 +56,7 @@ if (strlen($requestToken) === 64) {
     $statement->execute([$requestToken]);
     $existingSpin = $statement->fetchColumn() ?: null;
 }
-$stallName = setting($pdo, 'stall_name', 'Christmas Food Stall');
+$stallName = setting($pdo, 'stall_name', 'Girnari Bhajiya');
 ?><!doctype html>
 <html lang="en">
 <head>
@@ -76,11 +76,11 @@ $stallName = setting($pdo, 'stall_name', 'Christmas Food Stall');
 <main class="spin-wheel-main">
   <div class="spin-snow snow-one"></div><div class="spin-snow snow-two"></div>
   <section class="spin-wheel-layout">
-    <div class="spin-wheel-copy"><span class="spin-kicker"><i class="bi bi-stars"></i> Christmas surprise</span><h1>Spin. Win.<br><span>Celebrate!</span></h1><p>Order <?= (int) $wheelConfig['qualifying_quantity'] ?>+ <?= e($wheelConfig['qualifying_unit']) ?> items to unlock your festive reward wheel and reveal a surprise.</p><div class="spin-customer"><span>Playing as</span><strong><?= e($customerName ?: 'Customer') ?></strong></div></div>
+    <div class="spin-wheel-copy"><span class="spin-kicker"><i class="bi bi-stars"></i> Special surprise</span><h1>Spin. Win.<br><span>Celebrate!</span></h1><p>Order <?= (int) $wheelConfig['qualifying_quantity'] ?>+ <?= e($wheelConfig['qualifying_unit']) ?> items to unlock your reward wheel and reveal a surprise.</p><div class="spin-customer"><span>Playing as</span><strong><?= e($customerName ?: 'Customer') ?></strong></div></div>
     <div class="spin-wheel-stage-wrap">
       <span class="spin-stage-spark sparkle-a">✦</span><span class="spin-stage-spark sparkle-b">✧</span>
       <div class="spin-wheel-pointer"><i class="bi bi-caret-down-fill"></i></div>
-      <div class="spin-wheel-disc" id="standaloneWheel" aria-label="Christmas discount prize wheel"></div>
+      <div class="spin-wheel-disc" id="standaloneWheel" aria-label="Girnari Bhajiya discount prize wheel"></div>
       <div class="spin-wheel-hub"><i class="bi bi-stars"></i></div>
     </div>
   </section>

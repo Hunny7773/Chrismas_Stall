@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#123d2b">
-<title>Admin Login · Christmas Stall</title>
+<title>Admin Login · Girnari Bhajiya</title>
 <link rel="icon" type="image/png" href="<?= e(APP_URL) ?>/assets/uploads/logo.png">
 <link rel="shortcut icon" type="image/png" href="<?= e(APP_URL) ?>/assets/uploads/logo.png">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <a class="login-pos-link" href="<?= e(APP_URL) ?>/"><i class="bi bi-arrow-left"></i> Back to POS</a>
 <main class="login-layout">
   <section class="login-story">
-    <a class="login-brand" href="<?= e(APP_URL) ?>/"><span class="brand-icon"><img class="brand-logo-image" src="<?= e(APP_URL) ?>/assets/uploads/logo.png" alt="Christmas Stall logo"></span><span><strong>Christmas Stall</strong><small>ORDER COUNTER</small></span></a>
+    <a class="login-brand" href="<?= e(APP_URL) ?>/"><span class="brand-icon"><img class="brand-logo-image" src="<?= e(APP_URL) ?>/assets/uploads/logo.png" alt="Girnari Bhajiya logo"></span><span><strong>Girnari Bhajiya</strong><small>ORDER COUNTER</small></span></a>
     <div class="login-story-copy"><span class="story-kicker"><i class="bi bi-shield-check"></i> YOUR STALL, IN GOOD HANDS</span><h1>Make every<br>service count.</h1><p>One calm place to manage orders, track sales, and keep your menu ready for the rush.</p><div class="story-points"><span><i class="bi bi-check2-circle"></i> Live order overview</span><span><i class="bi bi-check2-circle"></i> Simple menu controls</span><span><i class="bi bi-check2-circle"></i> Clear sales reports</span></div></div>
     <div class="login-story-foot"><i class="bi bi-lock-fill"></i> Private management access</div>
     <span class="story-decoration story-decoration-one"></span><span class="story-decoration story-decoration-two"></span>
@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <div class="mb-4"><label class="form-label" for="password">Password</label><div class="login-input-wrap"><i class="bi bi-key"></i><input class="form-control" id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button class="password-toggle" type="button" data-password-toggle aria-label="Show password"><i class="bi bi-eye"></i></button></div></div>
       <button class="btn btn-pine w-100 btn-lg login-submit" type="submit">Sign in <i class="bi bi-arrow-right ms-1"></i></button>
     </form><p class="login-help"><i class="bi bi-shield-lock"></i> Secure sign-in for authorized administrators</p>
-  </div><span class="login-footer">© <?= date('Y') ?> Christmas Stall · Management Portal</span></section>
+  </div><span class="login-footer">© <?= date('Y') ?> Girnari Bhajiya · Management Portal</span></section>
 </main>
 <script>document.querySelector('[data-password-toggle]')?.addEventListener('click', event => { const button = event.currentTarget; const input = document.getElementById('password'); const visible = input.type === 'password'; input.type = visible ? 'text' : 'password'; button.setAttribute('aria-label', visible ? 'Hide password' : 'Show password'); button.innerHTML = visible ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>'; });</script>
 </body></html>
