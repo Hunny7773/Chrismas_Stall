@@ -33,7 +33,7 @@ try {
 
     $method = $payload['payment_method'] ?? '';
     $status = $payload['payment_status'] ?? '';
-    if (!in_array($method, ['Cash', 'UPI'], true) || !in_array($status, ['Paid', 'Pending'], true) || ($method === 'Cash' && $status !== 'Paid')) {
+    if ($method !== 'UPI' || !in_array($status, ['Paid', 'Pending'], true)) {
         respond(422, ['ok' => false, 'message' => 'Invalid payment selection.']);
     }
     $customerName = trim((string) ($payload['customer_name'] ?? ''));

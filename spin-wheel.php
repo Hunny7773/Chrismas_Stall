@@ -81,10 +81,10 @@ $stallName = setting($pdo, 'stall_name', 'Girnari Bhajiya');
       <span class="spin-stage-spark sparkle-a">✦</span><span class="spin-stage-spark sparkle-b">✧</span>
       <div class="spin-wheel-pointer"><i class="bi bi-caret-down-fill"></i></div>
       <div class="spin-wheel-disc" id="standaloneWheel" aria-label="Girnari Bhajiya discount prize wheel"></div>
-      <div class="spin-wheel-hub"><i class="bi bi-stars"></i></div>
+      <button type="button" class="spin-wheel-hub" id="wheelHubButton" aria-label="Spin the reward wheel" title="Spin the reward wheel"><i class="bi bi-stars" aria-hidden="true"></i><span>SPIN</span></button>
     </div>
   </section>
-  <section class="spin-action-bar"><div><span id="spinStatus">Ready to spin</span><small>One spin is available for this order.</small></div><button type="button" class="spin-main-button" id="standaloneSpinButton"><i class="bi bi-arrow-repeat"></i> Spin the Wheel</button></section>
+  <section class="spin-action-bar"><div><span id="spinStatus">Ready to spin</span><small>Tap the centre of the wheel or use this button.</small></div><button type="button" class="spin-main-button" id="standaloneSpinButton"><i class="bi bi-arrow-repeat"></i> Spin the Wheel</button></section>
 </main>
 <div class="modal fade" id="spinPrizeModal" tabindex="-1" aria-labelledby="spinPrizeTitle" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content spin-prize-modal"><button type="button" class="btn-close spin-prize-close" data-bs-dismiss="modal" aria-label="Close"></button><div class="spin-prize-burst" aria-hidden="true"><span>✦</span><span>●</span><span>★</span><span>●</span><span>✦</span></div><div class="spin-prize-icon"><i class="bi bi-gift-fill"></i></div><p class="eyebrow">Congratulations</p><h2 id="spinPrizeTitle">You won!</h2><strong id="spinPrizeLabel">Exciting prize</strong><p id="spinPrizeMessage">Your reward is ready to use.</p><a href="<?= e(APP_URL) ?>/" class="spin-return-button" id="spinReturnButton"><i class="bi bi-bag-check"></i> Back to My Order</a></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

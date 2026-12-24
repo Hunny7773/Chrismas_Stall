@@ -47,16 +47,20 @@
   }
   function render() {
     const grid = document.getElementById('productGrid');
-    grid.innerHTML = products.length ? products.map(product => {
+    const search = (document.getElementById('menuSearch')?.value || '').trim().toLocaleLowerCase();
+    const visibleProducts = products.filter(product => String(product.name).toLocaleLowerCase().includes(search) || String(product.unit).toLocaleLowerCase().includes(search));
+    const itemCount = document.getElementById('menuItemCount');
+    if (itemCount) itemCount.textContent = `${visibleProducts.length} ${visibleProducts.length === 1 ? 'item' : 'items'}`;
+    grid.innerHTML = visibleProducts.length ? visibleProducts.map(product => {
       const quantity = quantities.get(Number(product.id)) || 0;
       return `<article class="product-card ${quantity ? 'is-selected' : ''}" data-card="${Number(product.id)}">
         <button type="button" class="product-main" data-add="${Number(product.id)}" aria-label="Add ${esc(product.name)}">
-          <span class="product-art"><i class="bi bi-cup-hot"></i></span><span class="product-name">${esc(product.name)}</span>
-          <span class="product-meta">${esc(product.unit)}</span><strong class="product-price">${money(product.price)}</strong>
+          <span class="product-art" aria-hidden="true"><i class="bi bi-egg-fried"></i></span><span class="product-copy"><span class="product-name">${esc(product.name)}</span>
+          <span class="product-meta">Per ${esc(String(product.unit).toLocaleLowerCase())}</span></span><span class="product-price-block"><strong class="product-price">${money(product.price)}</strong><small>each</small></span>
         </button>
         <div class="quantity-control"><button type="button" class="qty-button" data-minus="${Number(product.id)}" aria-label="Remove one ${esc(product.name)}">−</button><span class="qty-value">${quantity}</span><button type="button" class="qty-button qty-plus" data-add="${Number(product.id)}" aria-label="Add one ${esc(product.name)}">+</button></div>
       </article>`;
-    }).join('') : '<div class="empty-menu"><i class="bi bi-basket"></i><h3>Menu is being prepared</h3><p>There are no active products. Ask the administrator to update the menu.</p></div>';
+    }).join('') : (products.length ? '<div class="empty-menu"><i class="bi bi-search"></i><h3>No items found</h3><p>Try a different name or unit.</p></div>' : '<div class="empty-menu"><i class="bi bi-basket"></i><h3>Menu is being prepared</h3><p>There are no active products. Ask the administrator to update the menu.</p></div>');
     const activeLines = products.filter(product => quantities.get(Number(product.id)) > 0);
     const purchasedSummary = activeLines.map(product => {
       const quantity = quantities.get(Number(product.id));
@@ -222,6 +226,8 @@
   const wheelModalElement = document.getElementById('discountWheelModal');
   const wheelModal = bootstrap.Modal.getOrCreateInstance(wheelModalElement);
   const spinButton = document.getElementById('spinWheelButton');
+  const wheelHubButton = document.getElementById('wheelHubButton');
+  wheelHubButton.addEventListener('click', () => spinButton.click());
   wheelModalElement.addEventListener('hide.bs.modal', event => { if (spinning) event.preventDefault(); });
   const openWheelButton = document.getElementById('openWheel');
   if (openWheelButton) openWheelButton.addEventListener('click', () => {
@@ -233,6 +239,7 @@
     }
     wheelModal.show();
   });
+  document.getElementById('menuSearch')?.addEventListener('input', render);
   const clearBasketButton = document.getElementById('clearBasket');
   if (clearBasketButton) clearBasketButton.addEventListener('click', () => {
     quantities.clear();
@@ -254,6 +261,7 @@
     if (!customerName) { document.getElementById('customerName').focus(); toast('Enter the customer name before spinning.'); return; }
     spinning = true;
     spinButton.disabled = true;
+    wheelHubButton.disabled = true;
     spinButton.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Finding your reward…';
     const result = document.getElementById('wheelResult');
     result.classList.remove('is-winner');
@@ -277,12 +285,17 @@
       if (wonDiscount || data.prize.reward_type === 'free_product') celebrateWheel();
       spinButton.innerHTML = wonDiscount ? `Apply ${Number(data.prize.discount_percent)}% discount` : (data.prize.reward_type === 'free_product' ? 'Add free item to order' : 'Continue to checkout');
       spinButton.disabled = false;
+      wheelHubButton.disabled = false;
+      const canApplyReward = wonDiscount || data.prize.reward_type === 'free_product';
+      wheelHubButton.innerHTML = canApplyReward ? '<i class="bi bi-check2" aria-hidden="true"></i><small>APPLY</small>' : '<i class="bi bi-arrow-right" aria-hidden="true"></i><small>DONE</small>';
+      wheelHubButton.setAttribute('aria-label', canApplyReward ? 'Apply the reward to this order' : 'Continue to checkout');
     } catch (error) {
       requestTokenInput.value = newRequestToken();
       wheelUsed = false;
       result.textContent = error.message || 'Please try spinning again.';
       spinButton.innerHTML = '<i class="bi bi-arrow-repeat me-1"></i>Try again';
       spinButton.disabled = false;
+      wheelHubButton.disabled = false;
       updateWheelOffer();
     } finally { spinning = false; }
   });
@@ -360,7 +373,6 @@
     event.preventDefault();
     if (!busy) submitOrder('UPI', 'Pending');
   });
-  document.querySelectorAll('[data-checkout="cash"]').forEach(button => button.addEventListener('click', () => submitOrder('Cash', 'Paid')));
 
   async function submitOrder(method, status) {
     if (busy || count() < 1) return;
@@ -400,7 +412,7 @@
     const order = data.order;
     const rows = data.items.map(item => `<div class="receipt-line ${item.is_free ? 'receipt-free-line' : ''}"><span>${Number(item.quantity)} × ${esc(item.product_name)}${item.is_free ? '<small>Complimentary wheel reward</small>' : `<small>${money(item.unit_price)} each</small>`}</span><strong>${item.is_free ? 'FREE' : money(item.subtotal)}</strong></div>`).join('');
     const discountLine = Number(order.discount_amount) > 0 ? `<div class="receipt-line receipt-discount"><span>${esc(order.discount_label || `${order.discount_percent}% discount`)}</span><strong>−${money(order.discount_amount)}</strong></div>` : '';
-    document.getElementById('confirmationContent').innerHTML = `<div class="success-mark"><i class="bi bi-check-lg"></i></div><p class="eyebrow">Order saved</p><h2 class="order-number">${esc(order.order_number)}</h2><p class="text-secondary">${esc(order.customer_name)}</p><div class="receipt-lines">${rows}${discountLine}</div><div class="receipt-total"><span>Total paid</span><strong>${money(order.total_amount)}</strong></div><div class="receipt-badges"><span class="badge-soft ${order.payment_method === 'Cash' ? 'badge-cash' : 'badge-upi'}">${esc(order.payment_method)}</span><span class="badge-soft ${order.payment_status === 'Paid' ? 'badge-paid' : 'badge-pending'}">${esc(order.payment_status)}</span></div>`;
+    document.getElementById('confirmationContent').innerHTML = `<div class="success-mark"><i class="bi bi-check-lg"></i></div><p class="eyebrow">Order saved</p><h2 class="order-number">${esc(order.order_number)}</h2><p class="text-secondary">${esc(order.customer_name)}</p><div class="receipt-lines">${rows}${discountLine}</div><div class="receipt-total"><span>Total paid</span><strong>${money(order.total_amount)}</strong></div><div class="receipt-badges"><span class="badge-soft badge-upi">${esc(order.payment_method)}</span><span class="badge-soft ${order.payment_status === 'Paid' ? 'badge-paid' : 'badge-pending'}">${esc(order.payment_status)}</span></div>`;
     document.getElementById('posWorkspace').classList.add('d-none');
     document.getElementById('confirmationScreen').classList.remove('d-none');
     try { sessionStorage.removeItem(posStateKey); } catch (_) {}

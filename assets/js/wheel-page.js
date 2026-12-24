@@ -4,6 +4,8 @@
   const prizes = JSON.parse(root.dataset.prizes || '[]');
   const basket = JSON.parse(root.dataset.basket || '[]');
   const button = document.getElementById('standaloneSpinButton');
+  const hubButton = document.getElementById('wheelHubButton');
+  const setSpinDisabled = disabled => { button.disabled = disabled; hubButton.disabled = disabled; };
   const status = document.getElementById('spinStatus');
   const prizeModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('spinPrizeModal'));
   let spinning = false;
@@ -13,7 +15,7 @@
     disc.innerHTML = '';
     if (!items.length) {
       disc.innerHTML = '<div class="spin-empty-wheel">No rewards available</div>';
-      button.disabled = true;
+      setSpinDisabled(true);
       return;
     }
     const svgNS = 'http://www.w3.org/2000/svg';
@@ -67,17 +69,18 @@
   const minAmount = Number(root.dataset.minAmount || 0);
 
   if (root.dataset.alreadyUsed) {
-    button.disabled = true;
+    setSpinDisabled(true);
     button.innerHTML = '<i class="bi bi-check2-circle"></i> Spin Already Used';
     status.textContent = `Reward used: ${root.dataset.usedPrize || 'Recorded'}`;
   } else if (!root.dataset.eligible) {
-    button.disabled = true;
+    setSpinDisabled(true);
     button.innerHTML = `<i class="bi bi-lock"></i> Add ${qualifyingQty} ${qualifyingUnit}s`;
     status.textContent = minAmount > 0
       ? `Add ${qualifyingQty}+ ${qualifyingUnit} item(s) & ₹${minAmount} order total on the Menu to unlock.`
       : `Add ${qualifyingQty}+ ${qualifyingUnit} item(s) on the Menu to unlock this wheel.`;
   }
 
+  hubButton.addEventListener('click', () => button.click());
   button.addEventListener('click', async () => {
     if (spinning || button.disabled) return;
     if (!root.dataset.customerName) {
@@ -85,7 +88,9 @@
       return;
     }
     spinning = true;
-    button.disabled = true;
+    setSpinDisabled(true);
+    hubButton.innerHTML = '<i class="bi bi-arrow-repeat hub-spinning" aria-hidden="true"></i><span>WAIT</span>';
+    hubButton.setAttribute('aria-label', 'The wheel is spinning');
     button.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Spinning…';
     status.textContent = 'The wheel is finding your surprise…';
 
@@ -117,12 +122,16 @@
       returnUrl.searchParams.set('basket', JSON.stringify(basket));
       document.getElementById('spinReturnButton').href = returnUrl.pathname + returnUrl.search;
       button.innerHTML = '<i class="bi bi-check2-circle"></i> Reward Won';
-      button.disabled = true;
+      setSpinDisabled(true);
+      hubButton.innerHTML = '<i class="bi bi-check2" aria-hidden="true"></i><span>WON</span>';
+      hubButton.setAttribute('aria-label', `Reward won: ${data.prize.label}`);
       celebrate();
       prizeModal.show();
     } catch (error) {
       status.textContent = error.message || 'Please try again.';
-      button.disabled = false;
+      setSpinDisabled(false);
+      hubButton.innerHTML = '<i class="bi bi-stars" aria-hidden="true"></i><span>SPIN</span>';
+      hubButton.setAttribute('aria-label', 'Spin the reward wheel');
       button.innerHTML = '<i class="bi bi-arrow-repeat"></i> Try Again';
     } finally {
       spinning = false;

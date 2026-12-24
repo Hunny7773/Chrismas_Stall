@@ -46,10 +46,10 @@ require __DIR__ . '/includes/layout_header.php';
   <div><p class="eyebrow">Your stall menu</p><h2>Manage products</h2><p class="text-secondary mb-0">Prices and visibility apply to new orders. Past receipts remain unchanged.</p></div>
   <button class="btn btn-pine" data-bs-toggle="modal" data-bs-target="#addProduct"><i class="bi bi-plus-lg me-1"></i>Add product</button>
 </div>
-<div class="admin-card product-management"><div class="table-responsive"><table class="table admin-table align-middle">
+<div class="admin-card product-management"><div class="product-list-tools"><label class="product-search"><i class="bi bi-search" aria-hidden="true"></i><span class="visually-hidden">Search products</span><input id="productSearch" type="search" placeholder="Search the menu" autocomplete="off"></label><span id="productCount" class="text-secondary small" aria-live="polite"></span></div><div class="table-responsive"><table class="table admin-table align-middle">
 <thead><tr><th>Product</th><th>Price</th><th>Unit</th><th>Menu status</th><th>Actions</th></tr></thead><tbody>
 <?php foreach ($products as $product): ?>
-<tr>
+<tr data-product-row data-product-name="<?= e(mb_strtolower($product['name'] . ' ' . $product['unit'])) ?>">
   <td><span class="product-table-icon"><i class="bi bi-cup-hot"></i></span><strong><?= e($product['name']) ?></strong></td>
   <td class="money-cell">₹<?= number_format((float) $product['price'], 2) ?></td>
   <td><?= e($product['unit']) ?></td>
@@ -73,4 +73,23 @@ require __DIR__ . '/includes/layout_header.php';
   <div class="modal-body"><input type="hidden" name="_csrf" value="<?= e(csrfToken()) ?>"><input type="hidden" name="action" value="add"><label class="form-label">Product name</label><input class="form-control mb-3" name="name" maxlength="120" placeholder="e.g. Masala Chai" required><div class="row"><div class="col-6"><label class="form-label">Price (₹)</label><input class="form-control" name="price" type="number" min="0.01" step="0.01" placeholder="0.00" required></div><div class="col-6"><label class="form-label">Unit</label><input class="form-control" name="unit" maxlength="30" placeholder="Cup, Plate, Piece" required></div></div></div>
   <div class="modal-footer"><button class="btn btn-pine" type="submit">Add to menu</button></div>
 </form></div></div></div>
+<script>
+(() => {
+  const input = document.getElementById('productSearch');
+  const rows = [...document.querySelectorAll('[data-product-row]')];
+  const count = document.getElementById('productCount');
+  const filter = () => {
+    const query = input.value.trim().toLocaleLowerCase();
+    let visible = 0;
+    rows.forEach(row => {
+      const matches = row.dataset.productName.includes(query);
+      row.hidden = !matches;
+      if (matches) visible += 1;
+    });
+    count.textContent = `${visible} of ${rows.length} products`;
+  };
+  input.addEventListener('input', filter);
+  filter();
+})();
+</script>
 <?php require __DIR__ . '/includes/layout_footer.php'; ?>
